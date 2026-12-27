@@ -1,0 +1,573 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KHẢ NI - Quản lý tiệm</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#111;color:#eee}
+header{background:#080808;padding:22px 30px;border-bottom:2px solid #c8a96a;display:flex;justify-content:space-between;align-items:center}
+.logo{color:#d5b56d;font-size:30px;font-weight:bold;letter-spacing:4px}
+header small{color:#aaa}
+.layout{display:flex;min-height:calc(100vh - 85px)}
+nav{width:240px;background:#171717;padding:20px 12px;border-right:1px solid #444}
+nav button{width:100%;display:block;padding:15px;margin-bottom:8px;background:transparent;color:#ddd;border:0;text-align:left;border-radius:7px;cursor:pointer;font-size:15px}
+nav button:hover,nav button.active{background:#c8a96a;color:#111;font-weight:bold}
+main{flex:1;padding:28px;min-width:0}
+h1{color:#d5b56d;margin-top:0}h2{color:#d5b56d}
+.panel{background:#202020;border:1px solid #444;border-radius:12px;padding:20px;margin-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:15px}
+.card{background:#242424;padding:20px;border:1px solid #806c42;border-radius:10px}
+.card small{color:#aaa}.card strong{display:block;color:#d5b56d;font-size:25px;margin-top:12px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 14px;background:#111;color:white;border:1px solid #666;border-radius:6px}
+label{font-size:14px;color:#ddd}
+.btn{background:#c8a96a;color:#111;border:0;border-radius:6px;padding:11px 18px;cursor:pointer;font-weight:bold;margin:4px}
+.btn:hover{background:#e2c98e}.btn-danger{background:#a94343;color:white}
+table{width:100%;border-collapse:collapse}th,td{padding:12px;border-bottom:1px solid #444;text-align:left}th{color:#d5b56d}
+.hidden{display:none}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}nav{width:180px}main{padding:15px}}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<div class="logo">KHẢ NI</div>
+<small>HỆ THỐNG QUẢN LÝ THẨM MỸ</small>
+</div>
+<div>QUẢN LÝ TIỆM</div>
+</header>
+
+<div class="layout">
+<nav>
+<button class="active" onclick="showPage('home',this)">◈ Tổng quan</button>
+<button onclick="showPage('customers',this)">♙ Khách hàng</button>
+<button onclick="showPage('revenue',this)">◉ Doanh thu</button>
+<button onclick="showPage('services',this)">◇ Dịch vụ</button>
+<button onclick="showPage('staff',this)">♧ Nhân viên</button>
+<button onclick="showPage('warranty',this)">▤ Phiếu bảo hành</button>
+<button onclick="showPage('reports',this)">▥ Báo cáo</button>
+</nav>
+
+<main>
+
+<section id="home">
+<h1>TỔNG QUAN KHẢ NI</h1>
+<div class="cards">
+<div class="card"><small>Doanh thu hôm nay</small><strong id="todayRevenue">0đ</strong></div>
+<div class="card"><small>Tổng khách hàng</small><strong id="totalCustomers">0</strong></div>
+<div class="card"><small>Số giao dịch</small><strong id="totalTransactions">0</strong></div>
+<div class="card"><small>Nhân viên</small><strong id="totalStaff">0</strong></div>
+</div>
+<div class="panel">
+<h2>Chào mừng đến với KHẢ NI</h2>
+Quản lý khách hàng, doanh thu và phiếu bảo hành tại đây.
+</div>
+</section>
+
+<section id="customers" class="hidden">
+<h1>QUẢN LÝ KHÁCH HÀNG</h1>
+<div class="panel">
+<h2>Thêm khách hàng</h2>
+<div class="grid2">
+<div><label>Họ tên</label><input id="cName"></div>
+<div><label>Số điện thoại</label><input id="cPhone"></div>
+</div>
+<button class="btn" onclick="addCustomer()">Lưu khách hàng</button>
+</div>
+<div class="panel">
+<input id="customerSearch" placeholder="Tìm tên hoặc số điện thoại..." oninput="renderCustomers()">
+<div id="customerList"></div>
+</div>
+</section>
+
+<section id="revenue" class="hidden">
+<h1>QUẢN LÝ DOANH THU</h1>
+<div class="panel">
+<h2>Thêm giao dịch</h2>
+<label>Khách hàng</label><select id="rCustomer"></select>
+<label>Dịch vụ</label><select id="rService"></select>
+<div class="grid2">
+<div><label>Tổng tiền</label><input id="rAmount" type="number" min="0"></div>
+<div><label>Tiền cọc</label><input id="rDeposit" type="number" min="0" value="0"></div>
+</div>
+<label>Hình thức thanh toán</label>
+<select id="rMethod">
+<option>Tiền mặt</option>
+<option>Chuyển khoản</option>
+</select>
+<label>Ngày thực hiện</label><input id="rDate" type="date">
+<button class="btn" onclick="addRevenue()">Lưu giao dịch</button>
+</div>
+<div class="panel"><div id="revenueList"></div></div>
+</section>
+
+<section id="services" class="hidden">
+<h1>DANH MỤC DỊCH VỤ</h1>
+<div class="panel">
+<label>Tên dịch vụ mới</label>
+<input id="newService" placeholder="Tên dịch vụ">
+<label>Giá dịch vụ</label>
+<input id="servicePrice" type="number" min="0">
+<button class="btn" onclick="addService()">Thêm dịch vụ</button>
+<div id="serviceList"></div>
+</div>
+</section>
+
+<section id="staff" class="hidden">
+<h1>QUẢN LÝ NHÂN VIÊN</h1>
+<div class="panel">
+<label>Họ tên nhân viên</label><input id="staffName">
+<label>Số điện thoại</label><input id="staffPhone">
+<button class="btn" onclick="addStaff()">Thêm nhân viên</button>
+<div id="staffList"></div>
+</div>
+</section>
+
+<section id="warranty" class="hidden">
+<h1>PHIẾU BẢO HÀNH</h1>
+<div class="panel">
+<h2>Tạo phiếu cho khách hàng</h2>
+<label>Khách hàng</label><select id="wCustomer"></select>
+<label>Dịch vụ</label><select id="wService"></select>
+<label>Người thực hiện</label><select id="wStaff"></select>
+<label>Ngày thực hiện</label><input id="wDate" type="date">
+<label>Ghi chú riêng</label>
+<textarea id="wNote" placeholder="Nhập ghi chú nếu có..."></textarea>
+<button class="btn" onclick="createWarranty()">Tạo phiếu</button>
+<div id="warrantyPreview"></div>
+</div>
+</section>
+
+<section id="reports" class="hidden">
+<h1>BÁO CÁO DOANH THU</h1>
+<div class="panel">
+<label>Chọn tháng</label>
+<input id="reportMonth" type="month" onchange="renderReports()">
+<div id="reportResult"></div>
+</div>
+</section>
+
+<script>
+let customers=JSON.parse(localStorage.getItem("kn_customers")||"[]");
+
+let services=JSON.parse(localStorage.getItem("kn_services")||"null")||[
+{name:"Bắn Lazer",price:0},
+{name:"Xóa mày Lazer",price:0},
+{name:"Mày khắc sợi Nano",price:0},
+{name:"Phun mí dưới",price:0},
+{name:"Mày phun Nano vi chạm hạt",price:0},
+{name:"Phun mí mở tròng",price:0},
+{name:"Phun môi Aqualips",price:0},
+{name:"Khử thâm môi",price:0},
+{name:"Mày nam Hairs Stroke",price:0},
+{name:"Phun mí Eyeliner",price:0}
+];
+
+let staff=JSON.parse(localStorage.getItem("kn_staff")||"[]");
+let revenues=JSON.parse(localStorage.getItem("kn_revenues")||"[]");
+let warranties=JSON.parse(localStorage.getItem("kn_warranties")||"[]");
+
+function save(){
+localStorage.setItem("kn_customers",JSON.stringify(customers));
+localStorage.setItem("kn_services",JSON.stringify(services));
+localStorage.setItem("kn_staff",JSON.stringify(staff));
+localStorage.setItem("kn_revenues",JSON.stringify(revenues));
+localStorage.setItem("kn_warranties",JSON.stringify(warranties));
+updateDashboard();
+}
+
+function money(n){
+return Number(n||0).toLocaleString("vi-VN")+"đ";
+}
+
+function safe(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function showPage(id,btn){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+refresh();
+}
+
+function addCustomer(){
+const name=document.getElementById("cName").value.trim();
+const phone=document.getElementById("cPhone").value.trim();
+if(!name){alert("Nhập tên khách hàng!");document.getElementById("cName").focus();return}
+customers.push({id:Date.now(),name,phone});
+save();
+document.getElementById("cName").value="";
+document.getElementById("cPhone").value="";
+refresh();
+}
+
+function renderCustomers(){
+let q=(customerSearch.value||"").toLowerCase();
+let data=customers.filter(c=>(c.name+c.phone).toLowerCase().includes(q));
+customerList.innerHTML="<table><tr><th>Họ tên</th><th>Điện thoại</th><th></th></tr>"+
+data.map(c=>`<tr><td>${safe(c.name)}</td><td>${safe(c.phone)}</td><td><button class="btn btn-danger" onclick="deleteCustomer(${c.id})">Xóa</button></td></tr>`).join("")+"</table>";
+}
+
+function deleteCustomer(id){
+if(confirm("Xóa khách hàng này?")){
+customers=customers.filter(c=>c.id!==id);
+save();
+refresh();
+}
+}
+
+function addService(){
+let name=newService.value.trim(),price=Number(servicePrice.value||0);
+if(!name){alert("Nhập tên dịch vụ!");return}
+services.push({name,price});
+save();
+refresh();
+newService.value="";
+servicePrice.value="";
+}
+
+function renderServices(){
+serviceList.innerHTML="<table><tr><th>Dịch vụ</th><th>Giá</th></tr>"+
+services.map(s=>`<tr><td>${safe(s.name)}</td><td>${money(s.price)}</td></tr>`).join("")+"</table>";
+}
+
+function addStaff(){
+let name=staffName.value.trim(),phone=staffPhone.value.trim();
+if(!name){alert("Nhập tên nhân viên!");return}
+staff.push({id:Date.now(),name,phone});
+save();
+refresh();
+staffName.value="";
+staffPhone.value="";
+}
+
+function renderStaff(){
+staffList.innerHTML="<table><tr><th>Nhân viên</th><th>Điện thoại</th></tr>"+
+staff.map(s=>`<tr><td>${safe(s.name)}</td><td>${safe(s.phone)}</td></tr>`).join("")+"</table>";
+}
+
+function addRevenue(){
+let customer=customers.find(c=>c.id===Number(rCustomer.value));
+let service=services[Number(rService.value)];
+let amount=Number(rAmount.value);
+let deposit=Number(rDeposit.value||0);
+let date=rDate.value;
+
+if(!customer||!service||!amount||!date){
+alert("Vui lòng nhập đủ thông tin!");
+return;
+}
+if(deposit>amount){
+alert("Tiền cọc không được lớn hơn tổng tiền!");
+return;
+}
+
+revenues.push({
+id:Date.now(),
+customer:customer.name,
+service:service.name,
+amount,
+deposit,
+remaining:amount-deposit,
+method:rMethod.value,
+date
+});
+save();
+refresh();
+}
+
+function renderRevenue(){
+revenueList.innerHTML="<table><tr><th>Ngày</th><th>Khách</th><th>Dịch vụ</th><th>Tổng tiền</th><th>Cọc</th><th>Còn lại</th></tr>"+
+revenues.map(r=>`<tr><td>${safe(r.date)}</td><td>${safe(r.customer)}</td><td>${safe(r.service)}</td><td>${money(r.amount)}</td><td>${money(r.deposit)}</td><td>${money(r.remaining)}</td></tr>`).join("")+"</table>";
+}
+
+function fillSelect(id,items){
+let el=document.getElementById(id);
+if(el)el.innerHTML=items;
+}
+
+function updateDashboard(){
+let today=new Date().toISOString().slice(0,10);
+let total=revenues.filter(r=>r.date===today).reduce((a,r)=>a+r.amount,0);
+todayRevenue.textContent=money(total);
+totalCustomers.textContent=customers.length;
+totalTransactions.textContent=revenues.length;
+totalStaff.textContent=staff.length;
+}
+
+function refresh(){
+fillSelect("rCustomer",customers.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join(""));
+fillSelect("rService",services.map((s,i)=>`<option value="${i}">${safe(s.name)}</option>`).join(""));
+fillSelect("wCustomer",customers.map(c=>`<option value="${c.id}">${safe(c.name)}</option>`).join(""));
+fillSelect("wService",services.map((s,i)=>`<option value="${i}">${safe(s.name)}</option>`).join(""));
+fillSelect("wStaff",staff.map(s=>`<option value="${s.id}">${safe(s.name)}</option>`).join(""));
+renderCustomers();
+renderServices();
+renderStaff();
+renderRevenue();
+updateDashboard();
+renderReports();
+}
+
+function warrantyGuide(serviceName){
+const n=(serviceName||"").toLowerCase();
+
+if(n.includes("môi")||n.includes("aqualips")||n.includes("khử thâm")){
+return{
+follow:"Đến kiểm tra sau 2 tháng. Phiếu bảo hành môi có giá trị sau 3 tháng. Nhớ mang theo phiếu, không có phiếu phải nộp tiền thuốc.",
+extra:"MUA 3 VIÊN ACYCLOVIR 800MG",
+care:[
+"Kiêng ăn nóng cay, không để thức ăn mặn rớt vào môi.",
+"Kiêng thịt bò, trứng, rau muống, cafe, nước tương, nước màu, hải sản, đồ nếp,... trong 1 tháng.",
+"Bôi tetracyclin sau 24h (ngày bôi 2–3 lần), để môi bong tự nhiên, không được cạy bóc môi.",
+"Sau khi môi bong hết sạch hoàn toàn chuyển qua bôi kích màu môi ngày 4–5 lần đến dặm lại lần 2.",
+"Nhớ uống nhiều nước trái cây, nước ép (cam, dưa hấu, dứa)."
+]
+};
+}
+
+if(n.includes("mí")||n.includes("eyeliner")){
+return{
+follow:"Đến kiểm tra sau 1 tháng. Phiếu bảo hành mí có giá trị sau 2 tháng. Nhớ mang theo phiếu, không có phiếu phải nộp tiền thuốc.",
+extra:"",
+care:["Kiêng nước 24h.","Không cạy không lột, để bong tự nhiên."]
+};
+}
+
+if(n.includes("bắn")||n.includes("bắn lazer")||n.includes("bắn laser")){
+return{
+follow:"Đến kiểm tra sau 20–30 ngày. Nhớ mang theo phiếu, không có phiếu phải nộp tiền thuốc.",
+extra:"",
+care:["Đụng nước sau 24 giờ.","ĐẾN KIỂM TRA SAU 11 GIỜ TRƯA."]
+};
+}
+
+if(n.includes("xóa")||n.includes("xoa")){
+return{
+follow:"Đến kiểm tra sau 20–30 ngày. Nhớ mang theo phiếu, không có phiếu phải nộp tiền thuốc.",
+extra:"Khi kiểm tra lông mày xong 2 lần. Yêu cầu quý khách mua lọ dưỡng màu cho lông mày. Giúp cho màu lông mày bền và đẹp hơn.",
+care:["Rửa mặt sau 24 giờ.","Ăn uống không kiêng cữ.","Bôi tetracyclin 7 ngày (ngày 2 lần).","ĐẾN KIỂM TRA SAU 11 GIỜ TRƯA."]
+};
+}
+
+return{
+follow:"Đến kiểm tra sau 1 tháng. Phiếu bảo hành mày có giá trị sau 2 tháng. Nhớ mang theo phiếu, không có phiếu phải nộp tiền thuốc.",
+extra:"Khi kiểm tra lông mày xong 2 lần. Yêu cầu quý khách mua lọ dưỡng màu cho lông mày. Giúp cho màu lông mày bền và đẹp hơn.",
+care:["Rửa mặt sau 24 giờ.","Bôi tetracyclin 7 ngày (ngày 2 lần).","ĐẾN KIỂM TRA SAU 11 GIỜ TRƯA."]
+};
+}
+
+function createWarranty(){
+const customerValue=document.getElementById("wCustomer").value;
+const serviceValue=document.getElementById("wService").value;
+const staffValue=document.getElementById("wStaff").value;
+const date=document.getElementById("wDate").value;
+const note=document.getElementById("wNote").value.trim();
+
+if(!customerValue||serviceValue===""||!date){
+alert("Vui lòng chọn khách hàng, dịch vụ và ngày thực hiện.");
+return;
+}
+
+const customer=customers.find(c=>String(c.id)===String(customerValue));
+const service=services[Number(serviceValue)];
+const person=staff.find(s=>String(s.id)===String(staffValue));
+
+if(!customer){alert("Không tìm thấy khách hàng. Hãy kiểm tra lại danh sách khách hàng.");return;}
+if(!service){alert("Không tìm thấy dịch vụ. Hãy chọn lại dịch vụ.");return;}
+if(staffValue&&!person){alert("Không tìm thấy nhân viên đã chọn. Hãy chọn lại nhân viên.");return;}
+
+const item={
+id:Date.now(),
+customer:customer.name,
+phone:customer.phone||"",
+service:service.name,
+staff:person?person.name:"",
+date:date,
+note:note
+};
+
+warranties.push(item);
+save();
+showWarranty(item);
+document.getElementById("wNote").value="";
+alert("Đã tạo phiếu thành công. Bấm In phiếu A5 để in.");
+}
+
+function showWarranty(w){
+warrantyPreview.innerHTML=`<div class="panel">
+<h2>Phiếu vừa tạo</h2>
+<p>Khách hàng: ${safe(w.customer)}</p>
+<p>Số điện thoại: ${safe(w.phone)}</p>
+<p>Dịch vụ: ${safe(w.service)}</p>
+<p>Người thực hiện: ${safe(w.staff)}</p>
+<p>Ngày thực hiện: ${safe(w.date)}</p>
+<p>Ghi chú: ${safe(w.note)}</p>
+<button class="btn" onclick="printWarranty(${w.id})">In phiếu A5</button>
+</div>`;
+}
+
+function printWarranty(id){
+const w=warranties.find(x=>x.id===id);
+if(!w)return;
+
+const guide=warrantyGuide(w.service);
+const care=guide.care.map(x=>`<li>${safe(x)}</li>`).join("");
+
+const pw=window.open("","_blank");
+if(!pw){
+alert("Trình duyệt đang chặn cửa sổ in. Hãy cho phép cửa sổ bật lên.");
+return;
+}
+
+pw.document.open();
+pw.document.write(`<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Phiếu theo dõi khách hàng - Thẩm Mỹ Khả Ni</title>
+<style>
+@page{size:A5 landscape;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:210mm;height:148mm}
+body{font-family:Arial,sans-serif;color:#111;background:#fff}
+.sheet{position:relative;width:210mm;height:148mm;padding:4mm 5mm 3mm;overflow:hidden;border:1px solid #555}
+.watermark{
+  position:absolute;
+  width:150mm;
+  height:160mm;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  opacity:0.10;
+  z-index:0;
+  pointer-events:none;
+  object-fit:contain;
+}.content{position:relative;z-index:1}
+.brand{text-align:center;font-family:"Brush Script MT","Segoe Script",cursive;font-style:italic;font-size:25pt;line-height:1.05}
+.motto{text-align:center;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:8pt;margin-top:1mm}
+.brandline{width:53mm;margin:1mm auto;border-top:1px solid #111}
+.title{text-align:center;font-size:15pt;font-weight:bold;margin:1mm 0 3mm}
+.columns{display:grid;grid-template-columns:1fr .94fr;gap:3mm}
+.bar{background:#111;color:#fff;font-size:7pt;font-weight:bold;padding:1.4mm 2mm;border-radius:.5mm}
+.leftfields{padding:2mm 1mm 0;font-size:7.2pt}
+.field{height:7mm;display:flex;align-items:center;gap:2mm}
+.field span{white-space:nowrap}
+.extra{font-size:7.1pt;font-weight:bold;margin:1mm 1mm 0}
+.right{font-size:7.2pt}
+.service{padding:2mm 1mm 1mm;min-height:13mm}
+.service p{margin:0 0 2mm}
+.after{background:#111;color:white;padding:1.4mm 2mm;font-size:7pt;font-weight:bold;margin-top:1mm}
+.follow{padding:1.5mm 1mm 0;font-size:7.1pt;line-height:1.28;min-height:18mm}
+.bottom{display:grid;grid-template-columns:1.02fr 1.16fr .82fr;gap:3mm;border-top:1px solid #555;margin-top:1.5mm;padding-top:2mm;min-height:30mm}
+.carebox{border:1px solid #bbb;padding:1mm 2mm;font-size:6.5pt}
+.caretitle{background:#111;color:white;text-align:center;font-weight:bold;font-size:7pt;padding:1mm;margin-bottom:1.5mm}
+ul{padding-left:3.5mm;margin:0;line-height:1.22}
+li{margin:0 0 .7mm}
+.address{font-size:6.6pt;line-height:1.5;padding-top:4mm}
+.sign{text-align:center;font-size:8pt;padding-top:1mm}
+.footer{text-align:center;font-size:5.5pt;font-weight:bold;margin-top:1mm}
+@media print{
+html,body{width:210mm;height:148mm}
+.sheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+<img class="watermark" src="LOGO CHI NI_ MAUDEN-01.webp"><div class="content">
+<div class="brand">Thẩm Mỹ Khả Ni</div>
+<div class="motto">Kiến tạo vẻ đẹp kim cương.</div>
+<div class="brandline"></div>
+<div class="title">PHIẾU THEO DÕI KHÁCH HÀNG</div>
+
+<div class="columns">
+<section>
+<div class="bar">THÔNG TIN KHÁCH HÀNG</div>
+<div class="leftfields">
+<div class="field"><span>Tên Khách Hàng :</span><b>${safe(w.customer)}</b></div>
+<div class="field"><span>Số điện thoại :</span><b>${safe(w.phone)}</b></div>
+<div class="field"><span>Người Thực Hiện :</span><b>${safe(w.staff)}</b></div>
+<div class="field"><span>Ngày thực hiện :</span><b>${safe(w.date)}</b></div>
+</div>
+${guide.extra?`<div class="extra">${safe(guide.extra)}</div>`:""}
+</section>
+
+<section class="right">
+<div class="bar">DỊCH VỤ THỰC HIỆN</div>
+<div class="service">
+<p>Dịch Vụ : <b>${safe(w.service)}</b></p>
+<p>Ghi Chú : ${safe(w.note||"")}</p>
+</div>
+<div class="after">Hẹn Sau</div>
+<div class="follow">${safe(guide.follow)}</div>
+</section>
+</div>
+
+<div class="bottom">
+<section class="carebox">
+<div class="caretitle">Lời Dặn</div>
+<ul>${care}</ul>
+</section>
+<section class="address">
+Cơ sở : 09 Phan Thanh Giản, Khóm 5, Phường 1, Giá Rai, Bạc Liêu<br>
+HOTLINE : 0947 197 319<br>
+FACEBOOK : Thẩm Mỹ Khả Ni
+</section>
+<section class="sign">
+Người Ghi Phiếu<br><br><br>________________
+</section>
+</div>
+
+<div class="footer">KIẾN TẠO VẺ ĐẸP KIM CƯƠNG</div>
+</div>
+</div>
+<script>
+window.onload=()=>{window.focus();window.print();};
+<\/script>
+</body>
+</html>`);
+pw.document.close();
+}
+
+function renderReports(){
+let el=document.getElementById("reportResult");
+if(!el)return;
+
+let month=reportMonth.value;
+let data=revenues.filter(r=>!month||r.date.startsWith(month));
+let total=data.reduce((a,r)=>a+r.amount,0);
+let deposit=data.reduce((a,r)=>a+r.deposit,0);
+let remaining=data.reduce((a,r)=>a+r.remaining,0);
+
+el.innerHTML=`
+<h2>Thống kê ${month||"tất cả thời gian"}</h2>
+<p>Tổng doanh thu: <b>${money(total)}</b></p>
+<p>Tổng tiền cọc: <b>${money(deposit)}</b></p>
+<p>Tổng tiền còn lại: <b>${money(remaining)}</b></p>
+<p>Số giao dịch: <b>${data.length}</b></p>
+`;
+}
+
+function init(){
+let today=new Date().toISOString().slice(0,10);
+rDate.value=today;
+wDate.value=today;
+reportMonth.value=today.slice(0,7);
+refresh();
+}
+
+init();
+</script>
+
+</main>
+</div>
+</body>
+</html>
